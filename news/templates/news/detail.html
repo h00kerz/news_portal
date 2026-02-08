@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ news.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <article class="card shadow-sm mb-4">
+            {% if news.image %}
+            <img src="{{ news.image.url }}" class="card-img-top" alt="{{ news.title }}"
+                 style="height: 300px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                {% if user.is_authenticated and user == news.author %}
+                <div class="d-flex gap-2 mb-3">
+                    <a href="{% url 'news:update' news.pk %}" class="btn btn-warning btn-sm">
+                        ✏️ Редактировать
+                    </a>
+                    <a href="{% url 'news:delete' news.pk %}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Удалить новость?')">🗑️ Удалить</a>
+                </div>
+                {% endif %}
+
+                <h1>{{ news.title }}</h1>
+                <div class="text-muted mb-4 small">
+                    📰 {{ news.category.name }} |
+                    👤 {{ news.author.username }} |
+                    📅 {{ news.created_at|date:"d.m.Y H:i" }}
+                </div>
+                <div>{{ news.content|linebreaks }}</div>
+            </div>
+        </article>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                💬 Комментарии ({{ news.comments.count }})
+            </div>
+            <div class="card-body">
+                {% for comment in news.comments.all %}
+                <div class="border-bottom pb-3 mb-3">
+                    <strong>{{ comment.author.username }}</strong>
+                    <small class="text-muted ms-2">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                    <p class="mt-2">{{ comment.content|linebreaks }}</p>
+                </div>
+                {% empty %}
+                <p class="text-muted">Комментариев пока нет</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if user.is_authenticated %}
+            <div class="card mt-4">
+                <div class="card-header">✍️ Добавить комментарий</div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">{{ form.content }}</div>
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                        <a href="{% url 'news:list' %}" class="btn btn-outline-secondary ms-2">🏠 На главную</a>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info mt-4">
+                <strong>🔐</strong> Войдите чтобы комментировать:
+                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm ms-2">Войти</a>
+                <a href="{% url 'news:list' %}" class="btn btn-outline-secondary btn-sm ms-2">🏠 На главную</a>
+            </div>
+        {% endif %}
+
+        <div class="text-center mt-4 pt-4 border-top">
+            <a href="{% url 'news:list' %}" class="btn btn-secondary btn-lg">
+                ← Вернуться к списку новостей
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Новости{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header">📂 Категории</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">
+                    <a href="{% url 'news:list' %}" class="text-decoration-none {% if not selected_category %}fw-bold text-primary{% endif %}">Все</a>
+                </li>
+                {% for category in categories %}
+                <li class="list-group-item">
+                    <a href="?category={{ category.slug }}" class="text-decoration-none {% if selected_category == category.slug %}fw-bold text-primary{% endif %}">
+                        {{ category.name }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">🔍 Поиск</div>
+            <form method="get" class="card-body">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control" value="{{ query }}" placeholder="Поиск новостей...">
+                    <button class="btn btn-outline-secondary" type="submit">Найти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <h1 class="mb-4">📰 Последние новости</h1>
+
+        {% for news in news %}
+        <article class="card shadow-sm mb-4">
+            {% if news.image %}
+            <div class="row g-0">
+                <div class="col-md-4">
+                    <img src="{{ news.image.url }}" class="card-img h-100" alt="{{ news.title }}" style="object-fit: cover;">
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body">
+                        <h2 class="card-title h4">
+                            <a href="{% url 'news:detail' news.pk %}" class="text-decoration-none text-dark">
+                                {{ news.title }}
+                            </a>
+                        </h2>
+                        <div class="mb-3 text-muted small">
+                            📰 {{ news.category.name }} |
+                            👤 {{ news.author.username }} |
+                            📅 {{ news.created_at|date:"d.m.Y H:i" }}
+                        </div>
+                        <p class="card-text">{{ news.content|truncatewords:25 }}</p>
+                        <a href="{% url 'news:detail' news.pk %}" class="btn btn-outline-primary">
+                            Читать полностью →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card-body">
+                <h2 class="card-title h4">
+                    <a href="{% url 'news:detail' news.pk %}" class="text-decoration-none text-dark">
+                        {{ news.title }}
+                    </a>
+                </h2>
+                <div class="mb-3 text-muted small">
+                    📰 {{ news.category.name }} |
+                    👤 {{ news.author.username }} |
+                    📅 {{ news.created_at|date:"d.m.Y H:i" }}
+                </div>
+                <p>{{ news.content|truncatewords:25 }}</p>
+                <a href="{% url 'news:detail' news.pk %}" class="btn btn-outline-primary">
+                    Читать полностью →
+                </a>
+            </div>
+            {% endif %}
+        </article>
+        {% empty %}
+        <div class="text-center py-5">
+            <h3>Новостей пока нет</h3>
+            {% if user.is_authenticated %}
+            <a href="{% url 'news:create' %}" class="btn btn-success btn-lg mt-3">
+                🆕 Создать первую новость
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if news.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if news.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ news.previous_page_number }}">« Пред</a></li>
+                {% endif %}
+                {% for num in news.paginator.page_range %}
+                    {% if news.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if news.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ news.next_page_number }}">След »</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
